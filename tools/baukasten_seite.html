@@ -44,7 +44,13 @@ header svg, .werkzeuge svg, .panel svg, .baum svg, .kontext svg { width:18px; he
 .symbol { width:22px; height:22px; border-radius:6px; flex:none; display:flex; align-items:center; justify-content:center;
   font-size:.7em; font-weight:800; color:#fff; }
 .symbol.aufbau { background:#8a93a3; } .symbol.werkstueck { background:var(--blau); } .symbol.sensor { background:#8fa300; } .symbol.sperrzone { background:var(--pink); } .symbol.naeherung { background:#5d6779; } .symbol.ablage { background:#2a9d6a; } .symbol.griff { background:#0a7a3e; } .symbol.foerderband { background:#3b4152; }
-.vorrat-zeile select, .vorrat-zeile input { min-width:0; } .vorrat-zeile .v-teil { flex:1; }
+/* Vorrat-Sorte in zwei Zeilen (Panel ist schmal): Teil, Anzahl, Entfernen / Farbe, Material */
+.zeile.vorrat-zeile { display:grid; grid-template-columns:1fr 1fr 46px auto; gap:6px;
+  grid-template-areas:"teil teil anz weg" "farbe mat mat mat"; }
+.vorrat-zeile + .vorrat-zeile { border-top:1px solid #e3e6eb; padding-top:8px; }
+.vorrat-zeile select, .vorrat-zeile input { min-width:0; }
+.vorrat-zeile .v-teil { grid-area:teil; } .vorrat-zeile .v-anzahl { grid-area:anz; } .vorrat-zeile .v-weg { grid-area:weg; }
+.vorrat-zeile .v-farbe { grid-area:farbe; } .vorrat-zeile .v-material { grid-area:mat; }
 /* Greifpunkt und Ablagen als Unterobjekte ihres Werkstuecks in der Teileliste */
 #teileliste .kind { padding-left:30px; }
 #teileliste .kind.neu { color:var(--leise, #6b7280); font-style:italic; }
@@ -297,7 +303,8 @@ header svg, .werkzeuge svg, .panel svg, .baum svg, .kontext svg { width:18px; he
       <h3>Vorrat für „Teil nachlegen“</h3>
       <div class="ea-liste" id="f-vorrat"></div>
       <div class="zeile"><button id="f-vorrat-neu">+ Sorte</button></div>
-      <div class="hilfe">Je Sorte ein Teil aus der Bibliothek, eine Farbe (erkennt auch ein Farbsensor) und die Anzahl
+      <div class="hilfe">Je Sorte ein Teil aus der Bibliothek, eine Farbe (erkennt auch ein Farbsensor), ein Material
+        (Masse, Aussehen, Näherungssensoren: induktiv erkennt nur Metall) und die Anzahl
         (höchstens 30 zusammen). Der Knopf „Teil nachlegen“ der Schüler legt eine zufällige Sorte an den Anfang; was in
         einer Lagerbox landet, kommt zurück in den Vorrat.</div>
     </div>
@@ -1949,7 +1956,10 @@ function bandFormular(t) {
         .map(n => '<option' + (n === v.teil ? ' selected' : '') + '>' + esc(n) + '</option>').join('') + '</select>'
       + '<select class="v-farbe">' + Object.keys(FARB_RGB).map(f => '<option value="' + f + '"' + (f === (v.farbe || 'rot') ? ' selected' : '')
         + '>' + FARB_TEXT[f] + '</option>').join('') + '</select>'
-      + '<input class="v-anzahl" type="number" min="1" max="10" value="' + (v.anzahl || 3) + '" style="width:54px" title="Anzahl">'
+      + '<select class="v-material" title="Material: wirkt auf Aussehen, Masse und Näherungssensoren">'
+        + Object.entries(MATERIALIEN).map(([k, m]) => '<option value="' + k + '"' + (k === (v.material || 'pla') ? ' selected' : '')
+        + '>' + m.name.replace(' (PLA)', '') + '</option>').join('') + '</select>'
+      + '<input class="v-anzahl" type="number" min="1" max="10" value="' + (v.anzahl || 3) + '" title="Anzahl">'
       + '<button class="v-weg" title="Sorte entfernen">&times;</button></div>').join('')
       || '<span class="hilfe">Noch kein Vorrat: ohne Vorrat gibt es den Knopf „Teil nachlegen“ nicht.</span>';
   }
@@ -1960,8 +1970,13 @@ function bandAusFormular() {
   const lx = zahl('f-lx', 200, 2000, alt.laenge_mm);
   const taster = [0, 1].map(i => $('f-t' + i + '-an').checked ? {din: Math.round(zahl('f-t' + i + '-din', 1, 64, 25 + i)),
     art: $('f-t' + i + '-art').value, abstand_mm: zahl('f-t' + i + '-ab', 5, lx / 2, 25)} : null);
-  const vorrat = [...$('f-vorrat').querySelectorAll('[data-v]')].map(z => ({teil: z.querySelector('.v-teil').value,
-    farbe: z.querySelector('.v-farbe').value, anzahl: Math.round(Math.min(10, Math.max(1, Number(z.querySelector('.v-anzahl').value) || 1)))}));
+  const vorrat = [...$('f-vorrat').querySelectorAll('[data-v]')].map(z => {
+    const v = {teil: z.querySelector('.v-teil').value, farbe: z.querySelector('.v-farbe').value,
+      anzahl: Math.round(Math.min(10, Math.max(1, Number(z.querySelector('.v-anzahl').value) || 1)))};
+    const material = z.querySelector('.v-material').value;
+    if (material && material !== 'pla') v.material = material;   // PLA ist Standard und wird nicht gespeichert
+    return v;
+  });
   t.foerderband = Object.assign({}, t.foerderband, {name: $('f-name').value.trim().slice(0, 24) || t.id,
     tempo_mm_s: zahl('f-tempo', 5, 500, alt.tempo_mm_s), laenge_mm: lx, breite_mm: zahl('f-ly', 30, 300, alt.breite_mm),
     hoehe_mm: zahl('f-lz', 30, 300, alt.hoehe_mm), dout_vor: Math.round(zahl('f-vor', 1, 64, alt.dout_vor)),

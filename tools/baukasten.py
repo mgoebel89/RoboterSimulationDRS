@@ -610,8 +610,8 @@ TEIL_NAME = re.compile(r"[a-z0-9_-]{1,60}")
 
 def band_werte(t):
     """Einstellungen eines Foerderbands (Eintrag mit "art": "foerderband"), geprueft und mit Standardwerten.
-    vorrat: [{"teil": Name in der Teilebibliothek, "farbe": FARBNAMEN, "material", "anzahl": 1..10}] - die Sorte
-    heisst wie die Farbe (bei zwei Sorten gleicher Farbe zusaetzlich mit dem Teilenamen)."""
+    vorrat: [{"teil": Name in der Teilebibliothek, "farbe": FARBNAMEN, "material": MATERIALIEN, "anzahl": 1..10}] -
+    die Sorte heisst wie die Farbe, bei Bedarf mit Material und Teil (siehe sorten_name)."""
     b = t.get("foerderband") or {}
     wer = t.get("id")
     if not isinstance(b, dict):
@@ -663,12 +663,23 @@ def band_werte(t):
                             "material": material_von({"id": wer, "material": v.get("material")})})
     if gesamt > VORRAT_MAX:
         raise BaukastenFehler("%s: hoechstens %d Werkstuecke im Vorrat." % (wer, VORRAT_MAX))
-    farben = [v["farbe"] for v in w["vorrat"]]
+    if len({(v["teil"], v["farbe"], v["material"]) for v in w["vorrat"]}) < len(w["vorrat"]):
+        raise BaukastenFehler("%s: jede Sorte (Teil, Farbe und Material) nur einmal im Vorrat." % wer)
     for v in w["vorrat"]:
-        v["sorte"] = v["farbe"] if farben.count(v["farbe"]) == 1 else "%s_%s" % (v["farbe"], v["teil"])
-    if len({v["sorte"] for v in w["vorrat"]}) < len(w["vorrat"]):
-        raise BaukastenFehler("%s: jede Sorte (Teil und Farbe) nur einmal im Vorrat." % wer)
+        v["sorte"] = sorten_name(v, w["vorrat"])
     return w
+
+
+def sorten_name(v, vorrat):
+    """Name einer Vorrat-Sorte: die Farbe; nur wenn noetig zur Unterscheidung dazu das Material (gleiche Farbe,
+    anderes Material) und das Teil (gleiche Farbe und gleiches Material). Reiner PLA-Vorrat heisst wie bisher."""
+    gleiche_farbe = [x for x in vorrat if x["farbe"] == v["farbe"]]
+    name = v["farbe"]
+    if len({x["material"] for x in gleiche_farbe}) > 1:
+        name += "_" + v["material"]
+    if sum(1 for x in gleiche_farbe if x["material"] == v["material"]) > 1:
+        name += "_" + v["teil"]
+    return name
 
 
 def band_teile(entwurf):

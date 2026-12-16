@@ -729,7 +729,41 @@ class TestFoerderband(unittest.TestCase):
                                                  {"teil": "stift", "farbe": "blau", "material": "stahl"}]))["vorrat"]
         self.assertEqual([v["sorte"] for v in sorten], ["rot_stift", "rot_wuerfel", "blau"])
         self.assertEqual(sorten[2]["material"], "stahl")
-        with self.assertRaises(bk.BaukastenFehler):   # hoechstens zwei Baender
+        self.assertEqual(sorten[0]["material"], "pla")
+        with self.assertRaises(bk.BaukastenFehler):   # Material, das es nicht gibt
+            bk.band_werte(self.band(vorrat=[{"teil": "stift", "material": "gold"}]))
+
+    def test_vorrat_mit_material(self):
+        """Gleiches Teil in gleicher Farbe aus verschiedenen Materialien = verschiedene Sorten (induktiv sortieren)."""
+        sorten = bk.band_werte(self.band(vorrat=[
+            {"teil": "stift", "farbe": "rot"}, {"teil": "stift", "farbe": "rot", "material": "stahl"},
+            {"teil": "wuerfel", "farbe": "rot", "material": "stahl"}, {"teil": "stift", "farbe": "blau", "material": "alu"},
+            {"teil": "stift", "farbe": "gelb", "material": "pla"}]))["vorrat"]
+        self.assertEqual([v["sorte"] for v in sorten], ["rot_pla", "rot_stahl_stift", "rot_stahl_wuerfel", "blau", "gelb"])
+        self.assertEqual([v["material"] for v in sorten], ["pla", "stahl", "stahl", "alu", "pla"])
+        with self.assertRaises(bk.BaukastenFehler):   # Teil, Farbe und Material gleich: doppelt
+            bk.band_werte(self.band(vorrat=[{"teil": "stift", "farbe": "rot", "material": "stahl"},
+                                            {"teil": "stift", "farbe": "rot", "material": "stahl"}]))
+        with self.assertRaises(bk.BaukastenFehler):   # ohne Angabe ist es PLA
+            bk.band_werte(self.band(vorrat=[{"teil": "stift", "farbe": "rot"},
+                                            {"teil": "stift", "farbe": "rot", "material": "pla"}]))
+        # in der Welt: Material und Masse je Vorratsteil (Dichte Stahl 7,85 / PLA 1,24)
+        e = entwurf(self.band(vorrat=[{"teil": "stift", "farbe": "rot", "anzahl": 1},
+                                      {"teil": "stift", "farbe": "rot", "material": "stahl", "anzahl": 1}]))
+        text = bk.welt_text(e, bk.loese(e, TEILE.__getitem__), TEILE.__getitem__)
+        bloecke = [text.split("DEF VORRAT_0_%d Werkstueck {" % k)[1].split("}")[0] for k in (0, 1)]
+        self.assertIn('name "band1_rot_pla_1"', bloecke[0])
+        self.assertIn('material "pla"', bloecke[0])
+        self.assertIn('name "band1_rot_stahl_2"', bloecke[1])
+        self.assertIn('material "stahl"', bloecke[1])
+        self.assertIn("farbe 0.850 0.120 0.100", bloecke[1])   # Farbe bleibt (Farbsensor)
+        massen = [float(b.split("masse ")[1].split()[0]) for b in bloecke]
+        self.assertAlmostEqual(massen[1] / massen[0], 7.85 / 1.24, delta=0.3)   # Masse auf 0,1 g gerundet
+        self.assertEqual(bk.ea_baender(e)[0]["nachlegen"]["vorrat"],
+                         [{"sorte": "rot_pla", "knoten": ["VORRAT_0_0"]}, {"sorte": "rot_stahl", "knoten": ["VORRAT_0_1"]}])
+
+    def test_hoechstens_zwei_baender(self):
+        with self.assertRaises(bk.BaukastenFehler):
             bk.pruefe_entwurf(entwurf(self.band("a"), self.band("b"), self.band("c")))
 
     def test_lage_und_werkstueck_auf_dem_gurt(self):
