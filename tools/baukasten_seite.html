@@ -938,6 +938,34 @@ function bandWerte(t) { return Object.assign({}, BAND_STANDARD, t.foerderband ||
 const FARB_RGB = {rot: [0.85, 0.12, 0.1], gruen: [0.15, 0.7, 0.2], blau: [0.1, 0.4, 0.9], gelb: [0.95, 0.85, 0.1],
                   weiss: [0.95, 0.95, 0.95], schwarz: [0.08, 0.08, 0.08]};
 const FARB_TEXT = {rot: 'rot', gruen: 'grün', blau: 'blau', gelb: 'gelb', weiss: 'weiß', schwarz: 'schwarz'};
+// Naeherungssensor wie in Webots (protos/Naeherungssensor.proto): Gewindehuelse aus Metall (das anklickbare Netz),
+// dazu nur zum Ansehen die farbige aktive Flaeche oben (induktiv blau, kapazitiv orange), Kontermutter, LED am
+// Kabelende und vor der aktiven Flaeche der Schaltabstand Sn als durchsichtige Zone (gilt fuer Stahl).
+const INI_HUELSE = [0.7, 0.71, 0.73];
+function iniKappenfarbe(t) { return iniWerte(t).typ === 'kapazitiv' ? 0xe67319 : 0x3373bf; }
+function iniDeko(t) {
+  const n = iniWerte(t), [d, l] = NAEHERUNG_BAUFORM[n.bauform], kappe = 4, mutter = 4, g = new THREE.Group();
+  const farbe = iniKappenfarbe(t);
+  const zyl = (r, h, seiten, z, material) => {
+    const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, h, seiten).rotateX(Math.PI / 2), material);
+    m.position.z = z; g.add(m); return m;
+  };
+  zyl(d / 2 * 1.04, kappe, 32, l - kappe / 2, new THREE.MeshStandardMaterial({color: farbe, roughness: 0.6}));
+  const metall = new THREE.MeshStandardMaterial({color: new THREE.Color(0.6, 0.61, 0.63), roughness: 0.35, metalness: 0.6});
+  const m = zyl(d / 2 * 1.45, mutter, 6, l * 0.55, metall);
+  const kante = new THREE.LineSegments(new THREE.EdgesGeometry(m.geometry), new THREE.LineBasicMaterial({color: 0x1d2330, transparent: true, opacity: 0.5}));
+  kante.position.copy(m.position); g.add(kante);
+  zyl(d / 2 * 0.8, 6, 16, -3, new THREE.MeshStandardMaterial({color: 0xd9c24a, emissive: 0x5a4a10, roughness: 0.4}));
+  // Schaltabstand: Zone vor der aktiven Flaeche, Rand am Ende als Ring
+  const sn = Number(n.sn_mm) || 0;
+  if (sn > 0) {
+    zyl(d / 2, sn, 32, l + sn / 2, new THREE.MeshBasicMaterial({color: farbe, transparent: true, opacity: 0.22, depthWrite: false}));
+    const ring = new THREE.Mesh(new THREE.RingGeometry(d / 2 - 0.6, d / 2, 40), new THREE.MeshBasicMaterial({color: farbe, side: THREE.DoubleSide}));
+    ring.position.z = l + sn; g.add(ring);
+  }
+  g.userData.deko = true;
+  return g;
+}
 function bandDeko(t) {   // nur zum Ansehen (nicht anklickbar): Laufrichtung, Anschlag/Lagerbox, Reflextaster
   const b = bandWerte(t), L = b.laenge_mm, B = b.breite_mm, H = b.hoehe_mm, g = new THREE.Group();
   g.add(new THREE.ArrowHelper(new THREE.Vector3(1, 0, 0), new THREE.Vector3(-L * 0.3, 0, H + 3), L * 0.6, 0xd4005e, 30, 18));
@@ -1021,7 +1049,7 @@ function datenVon(t) {
 function standardFarbe(t) {
   return t.art === 'sensor' ? [0.15, 0.75, 0.35] : t.art === 'sperrzone' ? [0.83, 0.0, 0.37] : t.art === 'ablage' ? [0.16, 0.62, 0.42]
     : t.art === 'foerderband' ? [0.23, 0.25, 0.28]
-    : t.art === 'naeherung' ? (iniWerte(t).typ === 'kapazitiv' ? [0.9, 0.45, 0.1] : [0.2, 0.45, 0.75]) : t.farbe || (t.art === 'werkstueck' ? [0.1, 0.4, 0.9] : [0.7, 0.7, 0.72]);
+    : t.art === 'naeherung' ? INI_HUELSE : t.farbe || (t.art === 'werkstueck' ? [0.1, 0.4, 0.9] : [0.7, 0.7, 0.72]);
 }
 async function objektBauen(t) {
   const d = ohneTeil(t) ? datenVon(t) : await teilLaden(t.teil);
@@ -1033,6 +1061,7 @@ async function objektBauen(t) {
   mesh.userData = {teilId: t.id};
   g.add(mesh, new THREE.LineSegments(d.kanten, new THREE.LineBasicMaterial({color: 0x1d2330, transparent: true, opacity: 0.35})));
   if (t.art === 'foerderband') g.add(bandDeko(t));
+  if (t.art === 'naeherung') { mesh.material.metalness = 0.6; mesh.material.roughness = 0.3; g.add(iniDeko(t)); }
   g.userData = {mesh};
   szene.add(g); pickbar.push(mesh);
   objekte[t.id] = g;
@@ -1804,7 +1833,7 @@ function iniFormular(t) {
   $('n-sn').value = n.sn_mm; $('n-din').value = n.din; $('n-art').value = n.art;
   $('n-hilfe').textContent = 'Schaltet bei: ' + Object.entries(IFAKTOR[n.typ]).map(([m, f]) => MATERIALIEN[m].name.replace(' (PLA)', '')
     + ' ' + (f ? (Math.round(n.sn_mm * f * 10) / 10).toLocaleString('de-DE') + ' mm' : 'nie')).join(', ')
-    + '. Aktive Fläche oben (blaue bzw. orange Kappe), Datenblatt-Sn: '
+    + '. Aktive Fläche oben (blaue bzw. orange Kappe), davor der Schaltabstand als durchsichtige Zone (für Stahl), Datenblatt-Sn: '
     + NAEHERUNG_SN[n.typ][n.bauform][n.einbau] + ' mm.';
 }
 function iniAusFormular(ev) {
@@ -1820,6 +1849,10 @@ function iniAusFormular(ev) {
   if (alt.bauform !== n.bauform) {
     objektEntfernen(t.id);
     objektBauen(t).then(() => halterTauschen(t)).catch(e => status(e.message, true)).then(() => { waehlen(t.id); rechnen(); });
+  }
+  else if (alt.typ !== n.typ || iniWerte(t).sn_mm !== alt.sn_mm) {   // Kappenfarbe bzw. Schaltabstand neu zeichnen
+    objektEntfernen(t.id);
+    objektBauen(t).then(() => { iniFormular(t); listeZeigen(); waehlen(t.id); rechnen(); });
   }
   else { iniFormular(t); listeZeigen(); lagenAnwenden(); rechnenSpaeter(); }
 }
