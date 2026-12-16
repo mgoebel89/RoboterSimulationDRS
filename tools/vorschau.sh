@@ -33,6 +33,10 @@ if [ "$KOPIERT" = 0 ]; then
     > "$ARBEIT/config/Cyberbotics/Webots-R2025a.conf"
 fi
 
+# Webots merkt sich je Welt die Fensteraufteilung (worlds/.<welt>.wbproj, mit Editor und Konsole); die
+# ueberstimmt --fullscreen. Ohne sichtbares Fenster (Simulationsplaetze) ist sie bedeutungslos -> weg damit.
+rm -f "$BASIS/worlds/.${WELT%.wbt}.wbproj"
+
 # erst in eine eigene Datei: misslingt das Bild, bleibt das alte stehen und es gibt eine Fehlermeldung
 NEU="$ARBEIT/vorschau.jpg"
 export XDG_CONFIG_HOME="$ARBEIT/config" VORSCHAU_BILD="$NEU" IRC_HOST=127.0.0.1 IRC_PORTS=1 LOG_DIR="$ARBEIT/log"
