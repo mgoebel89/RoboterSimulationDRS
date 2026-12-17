@@ -377,7 +377,8 @@ class TestLagerboxUndVorrat(unittest.TestCase):
         self.assertNotIn(daneben.getId(), self.band.geparkt)
         self.assertLess(fremd.getPosition()[2], -19)
         self.assertEqual(self.band.status()["box"], [None, 2])
-        self.assertEqual(self.band.status()["vorrat"], 3)
+        self.assertEqual(self.band.aussortiert, {drin.getId(), fremd.getId()})
+        self.assertEqual(self.band.status()["vorrat"], 2)   # das aussortierte Teil kommt nicht zurueck in den Vorrat
         self.assertIn("Foerderband Band 1: fremd in der Lagerbox rechts (2)", self.meldungen)
         # gegriffen ueber der Box zaehlt nicht
         oben = teil([0.36, 0.0, 0.03], name="oben")
@@ -386,8 +387,27 @@ class TestLagerboxUndVorrat(unittest.TestCase):
         # "Teile zurueck": Boxen leer, Vorrat wieder komplett geparkt
         self.band.vorrat_parken()
         self.assertEqual(self.band.im_box, [0, 0])
+        self.assertEqual(self.band.aussortiert, set())
+        self.assertEqual(self.band.status()["vorrat"], 3)
         self.assertNotIn(fremd.getId(), self.band.geparkt)   # fremde Teile legt "Teile zurueck" selbst zurueck
         self.assertIn("Box rechts: 0", fb.Baender.label(types.SimpleNamespace(liste=[self.band])))
+
+    def test_aussortierte_teile_kommen_nicht_zurueck(self):
+        self.band.vorrat_parken()
+        nachgelegt = []
+        for i in range(3):   # jedes Vorratsteil nachlegen und in die Lagerbox fahren
+            self.assertTrue(self.band.nachlegen(self.sichtbar(), float(i)))
+            teil_neu = next(n for n in self.sichtbar() if n.getPosition()[0] < -0.2)
+            nachgelegt.append(teil_neu.getId())
+            teil_neu.getField("translation").setSFVec3f([0.36, 0.0, 0.015])
+            self.band.lagerboxen(self.sichtbar())
+        self.assertEqual(len(set(nachgelegt)), 3)   # nie ein aussortiertes Teil noch einmal
+        self.assertEqual(self.band.im_box, [0, 3])
+        self.assertEqual(self.band.status()["vorrat"], 0)
+        self.assertFalse(self.band.nachlegen(self.sichtbar(), 5.0))
+        self.assertIn("Vorrat leer", self.band.meldung)
+        self.band.vorrat_parken()   # "Teile zurueck" fuellt den Vorrat wieder
+        self.assertTrue(self.band.nachlegen(self.sichtbar(), 6.0))
 
     def test_baender_mit_vorrat_aus_der_welt(self):
         knoten = band_knoten()
