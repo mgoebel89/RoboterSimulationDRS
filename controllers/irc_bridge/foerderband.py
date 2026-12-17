@@ -6,7 +6,8 @@ sondern in jedem Schritt um Tempo x Zeit in Bandrichtung verschoben. Sie stauen 
 Anschlag stehen; an einem offenen Ende rutschen sie herunter, sobald ihre Mitte ueber das Ende hinaus ist.
 "vor" und "zurueck" gleichzeitig an ist ein Fehler wie eine Kollision (Programm anhalten, quittieren).
 Lagerbox (FB2): Teile, die hineinfallen, werden gezaehlt und auf die unsichtbare Vorratsablage 20 m unter dem Band
-gelegt (geparkt). "Teil nachlegen" (Knopf im Browser) setzt ein geparktes Vorratsteil an den Einlauf (linkes Ende),
+gelegt (geparkt). Sie sind aussortiert und kommen nicht zurueck in den Vorrat; erst "Teile zurueck" fuellt ihn wieder.
+"Teil nachlegen" (Knopf im Browser) setzt ein geparktes Vorratsteil an den Einlauf (linkes Ende),
 die Sorte zufaellig aus der Liste. Werkstuecke werden nie neu erzeugt (ob Webots neue Knoten sauber in den Stream
 bringt, ist unsicher), der Vorrat steht in der Welt und wird beim Start geparkt.
 
@@ -210,6 +211,7 @@ class Band:
         self.bewegt = {}   # Node-Id -> Zeit: zuletzt vom Band verschoben (Werkstueck-Meldungen ausnehmen)
         self.vorrat = []        # [(Sorte, Node, Drehung aus der Welt)] fuer "Teil nachlegen"
         self.geparkt = set()    # Node-Ids auf der Vorratsablage (unsichtbar, fuer nichts sonst da)
+        self.aussortiert = set()   # davon: aus einer Lagerbox geparkt, nicht mehr nachlegbar (bis "Teile zurueck")
         self.platz = {}         # Node-Id -> Nummer des Parkplatzes
         self.raster = PARK_RASTER
         self.meldung, self.meldung_bis = None, 0.0
@@ -239,8 +241,12 @@ class Band:
     def vorrat_parken(self):
         """Alle Vorratsteile parken, Boxen leeren (Start, "Teile zurueck"). Rueckgabe: neue Startlagen
         {Node-Id: (Lage, Drehung)}, damit "Teile zurueck" sie wieder dorthin legt."""
-        self.geparkt, self.im_box = set(), [0, 0]
+        self.geparkt, self.aussortiert, self.im_box = set(), set(), [0, 0]
         return {node.getId(): (self.parken(node, drehung), list(drehung)) for _s, node, drehung in self.vorrat}
+
+    def vorraetig(self):
+        """Vorratsteile, die nachgelegt werden koennen: geparkt, aber nicht aus einer Lagerbox (aussortiert)."""
+        return [e for e in self.vorrat if e[1].getId() in self.geparkt and e[1].getId() not in self.aussortiert]
 
     def _melden(self, text, jetzt):
         self.meldung, self.meldung_bis = text, jetzt + MELDUNG_S
@@ -252,9 +258,9 @@ class Band:
         teile: die sichtbaren Werkstuecke (fuer "Einlauf belegt"). True, wenn ein Teil kam."""
         if not self.vorrat:
             return self._melden("kein Vorrat eingestellt", jetzt)
-        frei = [e for e in self.vorrat if e[1].getId() in self.geparkt]
+        frei = self.vorraetig()
         if not frei:
-            return self._melden("Vorrat leer (alle Teile liegen schon irgendwo)", jetzt)
+            return self._melden("Vorrat leer (alle Teile liegen schon irgendwo oder sind aussortiert)", jetzt)
         sorte = self.zufall.choice(sorted({e[0] for e in frei}))
         _s, node, drehung = next(e for e in frei if e[0] == sorte)
         p, r = self.lage()
@@ -272,7 +278,7 @@ class Band:
         return True
 
     def lagerboxen(self, teile, ausnehmen=()):
-        """Teile in einer Lagerbox zaehlen und parken."""
+        """Teile in einer Lagerbox zaehlen und parken. Sie sind aussortiert: "Teil nachlegen" nimmt sie nicht."""
         if not any(self.box):
             return
         p, r = self.lage()
@@ -286,6 +292,7 @@ class Band:
                     self.log("Foerderband %s: %s in der Lagerbox %s (%d)" % (
                         self.name, node.getField("name").getSFString(), ("links", "rechts")[i], self.im_box[i]))
                     self.parken(node)
+                    self.aussortiert.add(node.getId())
                     break
 
     def lage(self):
@@ -382,7 +389,7 @@ class Band:
         if any(self.box):
             d["box"] = [n if b else None for n, b in zip(self.im_box, self.box)]
         if self.vorrat:
-            d["vorrat"] = sum(1 for e in self.vorrat if e[1].getId() in self.geparkt)
+            d["vorrat"] = len(self.vorraetig())
         if self.meldung and (jetzt is None or jetzt < self.meldung_bis):
             d["meldung"] = self.meldung
         return d
