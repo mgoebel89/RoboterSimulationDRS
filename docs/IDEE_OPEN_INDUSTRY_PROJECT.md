@@ -18,8 +18,8 @@ Robotersimulationen. Vorgesehen ist die **Desktop-App** (Windows oder Linux), ni
 
 ## Was nicht geht
 
-- **Profinet:** kann OIP nicht. Nötig wäre ein selbst gebautes simuliertes Profinet-Gerät, z.B. mit p-net (GPLv3
-  oder kommerzielle Lizenz).
+- **Profinet:** kann OIP nicht. Nötig wäre ein eigener Dienst, der sich als Profinet-Gerät meldet, wie für den ReBeL
+  geplant ([TODO](TODO.md)).
 - **OPC UA im Browser:** die Browser-Fassung bringt es nicht mit. Dafür bräuchte es einen eigenen Dienst im Container.
 - **Webots-Welten** lassen sich nicht übernehmen, die STEP-Dateien schon.
 
