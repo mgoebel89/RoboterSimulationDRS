@@ -1,0 +1,18 @@
+#!/bin/sh
+# Wird vom Profinet-Stack aufgerufen, wenn die SPS dem Geraet eine IP-Adresse gibt.
+# Aufruf: set_network_parameters <karte> <ip> <maske> <gateway> <name> <dauerhaft>
+# Aendert nur die eigene Karte des Testgeraets, niemals eth0 des Containers.
+[ $# -eq 6 ] || exit 1
+PATH=/usr/sbin:/usr/bin:/sbin:/bin
+case "$1" in
+  pn*) ;;
+  *) echo "Abgelehnt: $1 ist nicht die Karte des Profinet-Geraets"; exit 1 ;;
+esac
+if [ "$2" = 0.0.0.0 ]; then echo "Noch keine IP-Adresse von der SPS"; else echo "IP-Adresse von der SPS: $2, Maske $3, Gateway $4"; fi
+ip address flush dev "$1" scope global || exit 1
+[ "$2" = 0.0.0.0 ] || ip address add "$2/$3" dev "$1" || exit 1
+ip link set dev "$1" up || exit 1
+if [ "$4" != 0.0.0.0 ] && [ "$4" != "$2" ]; then
+  ip route replace default via "$4" dev "$1" || echo "Hinweis: Gateway $4 nicht gesetzt"
+fi
+exit 0

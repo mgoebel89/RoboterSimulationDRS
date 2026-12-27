@@ -34,6 +34,10 @@ Daraus abgeleitete Netze entstehen nur im Container (`teile/`) und werden nicht 
   (Lizenz: `tools/irc_api/LIZENZ_COMMONPLACE_MIT.txt`).
 - **asyncua** (LGPL 3) für den OPC-UA-Probetest, nur in der eigenen Umgebung `/opt/rebel-sim-probe` im Container.
 - **gmsh** (GPL, als Ubuntu-Paket `python3-gmsh`) liest STEP-Dateien im Container ein.
+- **p-net v0.2.0** (rt-labs, GPLv3 oder kommerziell) und **OSAL** (rt-labs, BSD) für den Profinet-Versuch: nicht im
+  Repository, `tools/profinet/bauen.sh` lädt beide in festen Ständen von GitHub. Die Dateien in `tools/profinet/geraet/`
+  sind teils aus der p-net-Beispielanwendung abgeleitet und werden mit p-net zusammengebunden; für sie gilt **GPLv3**.
+  Hersteller- und Gerätenummer in der GSDML sind die der Beispielanwendung, nur für Versuche im eigenen Netz.
 
 ## Namensnennung-Nicht kommerziell-Share Alike 4.0 International
 Durch die Ausübung der lizenzierten Rechte (wie unten definiert) erklären Sie sich rechtsverbindlich mit den Bedingungen dieser Creative Commons Namensnennung – Nicht kommerziell – Share Alike 4.0 International Public License (“Public License”) einverstanden. Soweit die vorliegende Public License als Lizenzvertrag anzusehen ist, gewährt Ihnen der Lizenzgeber die in der Public License genannten lizenzierten Rechte im Gegenzug dafür, dass Sie die Lizenzbedingungen akzeptieren, und gewährt Ihnen die entsprechenden Rechte in Hinblick auf Vorteile, die der Lizenzgeber durch das Verfügbarmachen des lizenzierten Materials unter diesen Bedingungen hat.

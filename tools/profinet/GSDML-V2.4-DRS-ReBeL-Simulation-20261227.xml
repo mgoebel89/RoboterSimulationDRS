@@ -1,0 +1,176 @@
+<?xml version="1.0" encoding="iso-8859-1"?>
+<ISO15745Profile xmlns="http://www.profibus.com/GSDML/2003/11/DeviceProfile" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.profibus.com/GSDML/2003/11/DeviceProfile ..\xsd\GSDML-DeviceProfile-V2.4.xsd">
+   <ProfileHeader>
+      <ProfileIdentification>PROFINET Device Profile</ProfileIdentification>
+      <ProfileRevision>1.00</ProfileRevision>
+      <ProfileName>Device Profile for PROFINET Devices</ProfileName>
+      <ProfileSource>PROFIBUS Nutzerorganisation e. V. (PNO)</ProfileSource>
+      <ProfileClassID>Device</ProfileClassID>
+      <ISO15745Reference>
+         <ISO15745Part>4</ISO15745Part>
+         <ISO15745Edition>1</ISO15745Edition>
+         <ProfileTechnology>GSDML</ProfileTechnology>
+      </ISO15745Reference>
+   </ProfileHeader>
+   <ProfileBody>
+      <DeviceIdentity VendorID="0x0493" DeviceID="0x0002">
+         <InfoText TextId="T_INFO"/>
+         <VendorName Value="DRS Neuwied (Versuch, p-net)"/>
+      </DeviceIdentity>
+      <DeviceFunction>
+         <Family MainFamily="I/O" ProductFamily="ReBeL-Simulation"/>
+      </DeviceFunction>
+      <ApplicationProcess>
+         <DeviceAccessPointList>
+            <DeviceAccessPointItem ID="DAP_1" PNIO_Version="V2.4" PhysicalSlots="0..1" ModuleIdentNumber="0x00000001" MinDeviceInterval="256" DNS_CompatibleName="rebel-sim" FixedInSlots="0" ObjectUUID_LocalIndex="1" DeviceAccessSupported="false" MultipleWriteSupported="true" CheckDeviceID_Allowed="true" NameOfStationNotTransferable="false" LLDP_NoD_Supported="true" ResetToFactoryModes="1..2">
+               <ModuleInfo>
+                  <Name TextId="T_DAP"/>
+                  <InfoText TextId="T_INFO"/>
+                  <VendorName Value="DRS Neuwied (Versuch, p-net)"/>
+                  <OrderNumber Value="DRS-REBEL-SIM"/>
+                  <HardwareRelease Value="1.0"/>
+                  <SoftwareRelease Value="V0.2.0"/>
+               </ModuleInfo>
+               <CertificationInfo ConformanceClass="B" ApplicationClass="" NetloadClass="I"/>
+               <IOConfigData MaxInputLength="244" MaxOutputLength="244"/>
+               <UseableModules>
+                  <ModuleItemRef ModuleItemTarget="MOD_50" FixedInSlots="1"/>
+               </UseableModules>
+               <VirtualSubmoduleList>
+                  <VirtualSubmoduleItem ID="SUB_DAP" SubmoduleIdentNumber="0x00000001" Writeable_IM_Records="1 2 3" MayIssueProcessAlarm="false">
+                     <IOData/>
+                     <ModuleInfo>
+                        <Name TextId="T_DAP"/>
+                        <InfoText TextId="T_INFO"/>
+                     </ModuleInfo>
+                  </VirtualSubmoduleItem>
+               </VirtualSubmoduleList>
+               <SystemDefinedSubmoduleList>
+                  <InterfaceSubmoduleItem ID="SUB_X1" SubmoduleIdentNumber="0x00008000" SubslotNumber="32768" TextId="T_X1" SupportedRT_Classes="RT_CLASS_1" SupportedProtocols="SNMP;LLDP" NetworkComponentDiagnosisSupported="false" PTP_BoundarySupported="true" DCP_BoundarySupported="true">
+                     <ApplicationRelations StartupMode="Advanced">
+                        <TimingProperties SendClock="32" ReductionRatio="8 16 32 64 128 256 512"/>
+                     </ApplicationRelations>
+                  </InterfaceSubmoduleItem>
+                  <PortSubmoduleItem ID="SUB_P1" SubmoduleIdentNumber="0x00008001" SubslotNumber="32769" TextId="T_P1" MaxPortRxDelay="350" MaxPortTxDelay="160">
+                     <MAUTypeList>
+                        <MAUTypeItem Value="30"/>
+                        <MAUTypeItem Value="16"/>
+                        <MAUTypeItem Value="5"/>
+                     </MAUTypeList>
+                  </PortSubmoduleItem>
+               </SystemDefinedSubmoduleList>
+            </DeviceAccessPointItem>
+         </DeviceAccessPointList>
+         <ModuleList>
+            <ModuleItem ID="MOD_50" ModuleIdentNumber="0x00000050">
+               <ModuleInfo>
+                  <Name TextId="T_MODUL"/>
+                  <InfoText TextId="T_MODUL_INFO"/>
+                  <HardwareRelease Value="1.0"/>
+                  <SoftwareRelease Value="1.0"/>
+               </ModuleInfo>
+               <VirtualSubmoduleList>
+                  <VirtualSubmoduleItem ID="SUB_150" SubmoduleIdentNumber="0x00000150" MayIssueProcessAlarm="false">
+                     <IOData>
+                        <Input Consistency="All items consistency">
+                           <DataItem DataType="Unsigned8" UseAsBits="true" TextId="T_E0">
+                              <BitDataItem BitOffset="0" TextId="T_E0_0"/>
+                              <BitDataItem BitOffset="1" TextId="T_E0_1"/>
+                              <BitDataItem BitOffset="2" TextId="T_E0_2"/>
+                              <BitDataItem BitOffset="3" TextId="T_E0_3"/>
+                              <BitDataItem BitOffset="4" TextId="T_E0_4"/>
+                              <BitDataItem BitOffset="5" TextId="T_E0_5"/>
+                              <BitDataItem BitOffset="6" TextId="T_E0_6"/>
+                              <BitDataItem BitOffset="7" TextId="T_E0_7"/>
+                           </DataItem>
+                           <DataItem DataType="Unsigned8" UseAsBits="true" TextId="T_E1">
+                              <BitDataItem BitOffset="0" TextId="T_E1_0"/>
+                              <BitDataItem BitOffset="1" TextId="T_E1_1"/>
+                              <BitDataItem BitOffset="2" TextId="T_E1_2"/>
+                              <BitDataItem BitOffset="3" TextId="T_E1_3"/>
+                              <BitDataItem BitOffset="4" TextId="T_E1_4"/>
+                              <BitDataItem BitOffset="5" TextId="T_E1_5"/>
+                              <BitDataItem BitOffset="6" TextId="T_E1_6"/>
+                              <BitDataItem BitOffset="7" TextId="T_E1_7"/>
+                           </DataItem>
+                        </Input>
+                        <Output Consistency="All items consistency">
+                           <DataItem DataType="Unsigned8" UseAsBits="true" TextId="T_A0">
+                              <BitDataItem BitOffset="0" TextId="T_A0_0"/>
+                              <BitDataItem BitOffset="1" TextId="T_A0_1"/>
+                              <BitDataItem BitOffset="2" TextId="T_A0_2"/>
+                              <BitDataItem BitOffset="3" TextId="T_A0_3"/>
+                              <BitDataItem BitOffset="4" TextId="T_A0_4"/>
+                              <BitDataItem BitOffset="5" TextId="T_A0_5"/>
+                              <BitDataItem BitOffset="6" TextId="T_A0_6"/>
+                              <BitDataItem BitOffset="7" TextId="T_A0_7"/>
+                           </DataItem>
+                           <DataItem DataType="Unsigned8" UseAsBits="true" TextId="T_A1">
+                              <BitDataItem BitOffset="0" TextId="T_A1_0"/>
+                              <BitDataItem BitOffset="1" TextId="T_A1_1"/>
+                              <BitDataItem BitOffset="2" TextId="T_A1_2"/>
+                              <BitDataItem BitOffset="3" TextId="T_A1_3"/>
+                              <BitDataItem BitOffset="4" TextId="T_A1_4"/>
+                              <BitDataItem BitOffset="5" TextId="T_A1_5"/>
+                              <BitDataItem BitOffset="6" TextId="T_A1_6"/>
+                              <BitDataItem BitOffset="7" TextId="T_A1_7"/>
+                           </DataItem>
+                        </Output>
+                     </IOData>
+                     <ModuleInfo>
+                        <Name TextId="T_MODUL"/>
+                        <InfoText TextId="T_MODUL_INFO"/>
+                     </ModuleInfo>
+                  </VirtualSubmoduleItem>
+               </VirtualSubmoduleList>
+            </ModuleItem>
+         </ModuleList>
+         <ExternalTextList>
+            <PrimaryLanguage>
+               <Text TextId="T_INFO" Value="ReBeL-Simulation der DRS Neuwied (Versuchsgeraet, Profinet-Stack p-net)"/>
+               <Text TextId="T_DAP" Value="ReBeL-Simulation"/>
+               <Text TextId="T_X1" Value="X1"/>
+               <Text TextId="T_P1" Value="X1 P1"/>
+               <Text TextId="T_MODUL" Value="Kopplung 2 Byte"/>
+               <Text TextId="T_MODUL_INFO" Value="2 Byte vom Roboter zur SPS, 2 Byte von der SPS zum Roboter"/>
+               <Text TextId="T_E0" Value="Roboter an SPS Byte 0"/>
+               <Text TextId="T_E0_0" Value="Roboter an SPS Bit 0.0"/>
+               <Text TextId="T_E0_1" Value="Roboter an SPS Bit 0.1"/>
+               <Text TextId="T_E0_2" Value="Roboter an SPS Bit 0.2"/>
+               <Text TextId="T_E0_3" Value="Roboter an SPS Bit 0.3"/>
+               <Text TextId="T_E0_4" Value="Roboter an SPS Bit 0.4"/>
+               <Text TextId="T_E0_5" Value="Roboter an SPS Bit 0.5"/>
+               <Text TextId="T_E0_6" Value="Roboter an SPS Bit 0.6"/>
+               <Text TextId="T_E0_7" Value="Roboter an SPS Bit 0.7"/>
+               <Text TextId="T_E1" Value="Roboter an SPS Byte 1"/>
+               <Text TextId="T_E1_0" Value="Roboter an SPS Bit 1.0"/>
+               <Text TextId="T_E1_1" Value="Roboter an SPS Bit 1.1"/>
+               <Text TextId="T_E1_2" Value="Roboter an SPS Bit 1.2"/>
+               <Text TextId="T_E1_3" Value="Roboter an SPS Bit 1.3"/>
+               <Text TextId="T_E1_4" Value="Roboter an SPS Bit 1.4"/>
+               <Text TextId="T_E1_5" Value="Roboter an SPS Bit 1.5"/>
+               <Text TextId="T_E1_6" Value="Roboter an SPS Bit 1.6"/>
+               <Text TextId="T_E1_7" Value="Roboter an SPS Bit 1.7"/>
+               <Text TextId="T_A0" Value="SPS an Roboter Byte 0"/>
+               <Text TextId="T_A0_0" Value="SPS an Roboter Bit 0.0"/>
+               <Text TextId="T_A0_1" Value="SPS an Roboter Bit 0.1"/>
+               <Text TextId="T_A0_2" Value="SPS an Roboter Bit 0.2"/>
+               <Text TextId="T_A0_3" Value="SPS an Roboter Bit 0.3"/>
+               <Text TextId="T_A0_4" Value="SPS an Roboter Bit 0.4"/>
+               <Text TextId="T_A0_5" Value="SPS an Roboter Bit 0.5"/>
+               <Text TextId="T_A0_6" Value="SPS an Roboter Bit 0.6"/>
+               <Text TextId="T_A0_7" Value="SPS an Roboter Bit 0.7"/>
+               <Text TextId="T_A1" Value="SPS an Roboter Byte 1"/>
+               <Text TextId="T_A1_0" Value="SPS an Roboter Bit 1.0"/>
+               <Text TextId="T_A1_1" Value="SPS an Roboter Bit 1.1"/>
+               <Text TextId="T_A1_2" Value="SPS an Roboter Bit 1.2"/>
+               <Text TextId="T_A1_3" Value="SPS an Roboter Bit 1.3"/>
+               <Text TextId="T_A1_4" Value="SPS an Roboter Bit 1.4"/>
+               <Text TextId="T_A1_5" Value="SPS an Roboter Bit 1.5"/>
+               <Text TextId="T_A1_6" Value="SPS an Roboter Bit 1.6"/>
+               <Text TextId="T_A1_7" Value="SPS an Roboter Bit 1.7"/>
+            </PrimaryLanguage>
+         </ExternalTextList>
+      </ApplicationProcess>
+   </ProfileBody>
+</ISO15745Profile>
